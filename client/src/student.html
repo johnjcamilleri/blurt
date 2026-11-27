@@ -36,6 +36,7 @@
                     placeholder="type a response"
                     x-model="response"
                     aria-label="response"
+                    maxlength="32"
                 />
                 <button
                     type="button"
@@ -43,6 +44,9 @@
                     @click="response = ''"
                     aria-label="clear input"
                 >✖</button>
+            </div>
+            <div class="text-end text-body-tertiary opacity-50 p-2" x-show="mode === 'text'">
+                <span x-text="response.length"></span> / 32
             </div>
             <template x-if="mode === 'number'">
                 <input
