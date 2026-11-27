@@ -660,7 +660,10 @@ document.addEventListener('keydown', event => {
         }
 
         default: {
-            break;
+            // bubble keypress up
+            return;
         }
     }
+    // if shortcut recognised, don't bubble keypress up
+    event.preventDefault();
 });
