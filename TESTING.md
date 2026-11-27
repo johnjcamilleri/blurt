@@ -28,8 +28,12 @@ There are a number of situations we want to test:
     ```
     npm run sim -- --mode text --clients 200 --responses 50 --skew 3
     ```
+6. Varying length unique responses
+    ```
+    npm run sim -- --mode text --text mixed --clients 50 --responses 50
+    ```
 
-```
+```sh
 npm run sim -- --mode text --clients 1 ; \
 npm run sim -- --mode text --clients 3 --responses 10 --skew 1 ; \
 npm run sim -- --mode text --clients 300 --responses 3 --skew 10 ; \

@@ -14,35 +14,56 @@ const argv = yargs(hideBin(process.argv)).options({
     active: { type: 'number', default: 1.0, describe: 'fraction of clients that are active (0.0-1.0)' },
     skew: { type: 'number', default: 1, describe: 'make certain responses more frequent (1 = uniform, >1 favours earlier responses)' },
     continuous: { type: 'boolean', default: false, describe: 'keep sending responses continuously' },
+    text: { choices: ['fruits', 'emoji', 'mixed'], default: 'fruits' },
 }).parseSync()
+
+const EMOJI = [
+    '😀', '😃', '😄', '😁', '😆', '😎', '🤓', '🧐', '🤩', '🥳',
+    '🤖', '👻', '💀', '👽', '👾', '🎃', '🤡', '🦄', '🐉', '🦊',
+    '🐼', '🦉', '🐙', '🦋', '🐢', '🐸', '🦜', '🐝', '🦩', '🦚',
+    '🌈', '☀️', '🌙', '⭐', '🌟', '⚡', '🔥', '❄️', '🌊', '🌪️',
+    '🍀', '🌻', '🌵', '🍄', '🌸', '🌺', '🌼', '🍁', '🍂', '🌷',
+    '🍎', '🍉', '🍓', '🍒', '🍕', '🍔', '🍟', '🍣', '🍩', '🎂',
+    '☕', '🍹', '🍪', '🧀', '🥨', '🌮', '🎈', '🎉', '🎊', '🎁',
+    '🎨', '🎭', '🎸', '🎺', '🎻', '🥁', '🎮', '🕹️', '🧩', '🎲',
+    '🏆', '🥇', '🚀', '✈️', '🚂', '🚲', '🛸', '⛵', '🏰', '🗿',
+    '🧭', '❤️', '💙', '💚', '💜', '💛', '🖤', '🤍', '💎', '🔮'
+]; // size 100
+
+const FRUITS = [
+    'apple', 'banana', 'cherry', 'date', 'elderberry', 'fig', 'grape', 'honeydew', 'kiwi', 'lemon',
+    'mango', 'nectarine', 'orange', 'papaya', 'quince', 'raspberry', 'strawberry', 'tangerine', 'ugli', 'vanilla',
+    'watermelon', 'xigua', 'yellowfruit', 'zucchini', 'apricot', 'blackberry', 'blueberry', 'cantaloupe', 'dragonfruit', 'eggplant',
+    'feijoa', 'gooseberry', 'huckleberry', 'imbe', 'jackfruit', 'kumquat', 'lime', 'mulberry', 'nectar', 'olive',
+    'peach', 'plum', 'quandong', 'rambutan', 'soursop', 'tamarind', 'ugni', 'voavanga', 'wolfberry', 'ximenia',
+    'yam', 'ziziphus', 'acerola', 'bilberry', 'clementine', 'damson', 'elder', 'fingerlime', 'grapefruit', 'honeyberry',
+    'indianfig', 'jabuticaba', 'kiwano', 'longan', 'mandarin', 'naranjilla', 'olive', 'persimmon', 'quararibea', 'roseapple',
+    'sapodilla', 'tangelo', 'ugni', 'vaccinium', 'waxapple', 'ximenia', 'yumberry', 'zabergau', 'ackee', 'breadfruit',
+    'calamondin', 'durian', 'emblic', 'farkleberry', 'gac', 'hornedmelon', 'ilama', 'jostaberry', 'kabosu', 'lucuma',
+    'mammee', 'noni', 'osageorange', 'pitanga', 'quenepa', 'ribes', 'santol', 'tamarillo', 'uchuva', 'voavanga',
+]; // size 100
+
+function generatePhrases(
+    n = 1, // how many phrases to return
+    tokens: string[] = [], // tokens to choose from
+    min_tokens = 1,
+    max_tokens = 5,
+) {
+    return Array.from({ length: n }, () => {
+        const shuffled = [...tokens].sort(() => Math.random() - 0.5);
+        const length = min_tokens + Math.round(Math.random() * (max_tokens-min_tokens));
+        return shuffled.slice(0, length).join(' ');
+    });
+}
 
 let RESPONSES: string[] = []; // possible responses which can be sent
 if (argv.mode === 'text') {
-    const FRUITS = [
-        'apple', 'banana', 'cherry', 'date', 'elderberry', 'fig', 'grape', 'honeydew', 'kiwi', 'lemon',
-        'mango', 'nectarine', 'orange', 'papaya', 'quince', 'raspberry', 'strawberry', 'tangerine', 'ugli', 'vanilla',
-        'watermelon', 'xigua', 'yellowfruit', 'zucchini', 'apricot', 'blackberry', 'blueberry', 'cantaloupe', 'dragonfruit', 'eggplant',
-        'feijoa', 'gooseberry', 'huckleberry', 'imbe', 'jackfruit', 'kumquat', 'lime', 'mulberry', 'nectar', 'olive',
-        'peach', 'plum', 'quandong', 'rambutan', 'soursop', 'tamarind', 'ugni', 'voavanga', 'wolfberry', 'ximenia',
-        'yam', 'ziziphus', 'acerola', 'bilberry', 'clementine', 'damson', 'elder', 'fingerlime', 'grapefruit', 'honeyberry',
-        'indianfig', 'jabuticaba', 'kiwano', 'longan', 'mandarin', 'naranjilla', 'olive', 'persimmon', 'quararibea', 'roseapple',
-        'sapodilla', 'tangelo', 'ugni', 'vaccinium', 'waxapple', 'ximenia', 'yumberry', 'zabergau', 'ackee', 'breadfruit',
-        'calamondin', 'durian', 'emblic', 'farkleberry', 'gac', 'hornedmelon', 'ilama', 'jostaberry', 'kabosu', 'lucuma',
-        'mammee', 'noni', 'osageorange', 'pitanga', 'quenepa', 'ribes', 'santol', 'tamarillo', 'uchuva', 'voavanga',
-    ]; // size 100
-    if (argv.responses > FRUITS.length) {
-        // 2-word answers, works up to 100² = 100 000
-        const response_set = new Set<string>();
-        while (response_set.size < argv.responses) {
-            const f1 = FRUITS[Math.floor(Math.random() * FRUITS.length)];
-            const f2 = FRUITS[Math.floor(Math.random() * FRUITS.length)];
-            response_set.add(`${f1} ${f2}`);
-        }
-
-        RESPONSES = Array.from(response_set);
+    if (argv.text == 'emoji') {
+        RESPONSES = generatePhrases(argv.responses, EMOJI, 1, 2)
+    } else if (argv.text == 'mixed') {
+        RESPONSES = generatePhrases(argv.responses, [...EMOJI, ...FRUITS], 1, 4)
     } else {
-        // 1-word answers, works up to 100
-        RESPONSES = FRUITS.sort(() => 0.5 - Math.random()).slice(0, argv.responses);
+        RESPONSES = generatePhrases(argv.responses, FRUITS, 1, 3)
     }
 } else if (argv.mode === 'number') {
     const NUM_MIN = -10;
