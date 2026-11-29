@@ -9,9 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add character limit in text mode
+- Add character limit in text mode (32 chars)
 
 ### Changed
+
+- Rewrite resizing algorithm
 
 ### Deprecated
 

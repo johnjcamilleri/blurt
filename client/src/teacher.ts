@@ -64,7 +64,6 @@ type ResponsesStore = {
     uniqueResponses: number; // unique responses (not including empty)
     getBadgeClass: (rc: ResponseCount) => string;
     getBadgeStyle: (rc: ResponseCount) => string;
-    containerStyle: string;
     refreshKey: number; // dummy prop to trigger reactivity manually
     dummyResponses: string[];
     addDummyResponse: () => void;
@@ -206,6 +205,8 @@ function addResponse(
             counts.push(newRC);
         }
     }
+
+    dbResize();
 }
 
 // Remove response from a list of response counts
@@ -225,7 +226,64 @@ function removeResponse(response: string, counts: ResponseCount[]): void {
     if (removeIx !== null) {
         counts.splice(removeIx, 1);
     }
+
+    dbResize();
 }
+
+// Check window size and responses,
+// decide and return CSS for container determining height and font size
+function resizeContainer() {
+    const container = document.querySelector('main') as HTMLElement;
+
+    // height of container should be view height minus nav height
+    const navHeight = document.querySelector('nav')?.getBoundingClientRect().height || 50;
+    container.style.height = `${window.innerHeight - navHeight}px`;
+    // container.style.height = `calc(100vh - ${navHeight}px)`;
+
+    // calculate extremeties of content (badges)
+    const rects = [...container.children].map(el => el.getBoundingClientRect());
+    const minTop     = Math.min(...rects.map(r => r.top));
+    const maxBottom  = Math.max(...rects.map(r => r.bottom));
+    const minLeft    = Math.min(...rects.map(r => r.left));
+    const maxRight   = Math.max(...rects.map(r => r.right));
+    const contentHeight = maxBottom - minTop;
+    const contentWidth  = maxRight - minLeft;
+    console.debug(`content (h,w): ${contentHeight}, ${contentWidth}`);
+    if (contentHeight == 0 || contentWidth == 0) return;
+
+    // flow ratios: underflow < 1.0 < overflow
+    const frh = contentHeight / container.clientHeight;
+    const frw = contentWidth / container.clientWidth;
+    console.debug(`flow ratio (h,w): ${frh}, ${frw}`);
+
+    // check over/underflows and decide adjustment factor for font size
+    const oh = frh > 1.0; // overflow height
+    const ow = frw > 1.0; // overflow width
+    const uh = frh < 0.9; // underflow height
+    const uw = frw < 0.9; // underflow width
+    let adj = 0; // adjustment factor
+    if (oh && ow) adj = 1/Math.max(frh,frw);
+    else if (oh)  adj = 1/frh;
+    else if (ow)  adj = 1/frw;
+    else if (uh || uw) adj = 1/Math.min(frh,frw);
+    else return;
+
+    // update font size
+    // const currentFontSize = parseFloat(getComputedStyle(container).fontSize);
+    const currentFontSize = parseFloat(container.style.fontSize);
+    let newFontSize = currentFontSize * adj;
+    if (newFontSize < 8) newFontSize = 8; // absolute minimum font size
+    const fontSizeDiff = newFontSize - currentFontSize;
+    console.debug(`font size current, new (diff): ${currentFontSize}, ${newFontSize} (${fontSizeDiff})`);
+    container.style.fontSize = `${newFontSize}px`;
+
+    if (Math.abs(fontSizeDiff) > 5) {
+        setTimeout(resizeContainer, 300);
+    }
+}
+
+const dbResize = debounce(resizeContainer, 200);
+// globalThis.dbr = dbResize;
 
 const _responsesStore: ResponsesStore = {
     raw: new Map(),
@@ -252,31 +310,6 @@ const _responsesStore: ResponsesStore = {
     },
     getBadgeClass,
     getBadgeStyle,
-    get containerStyle(): string {
-        void this.refreshKey;
-        const c = document.createElement('span').style;
-        const navHeight = document.querySelector('nav')?.getBoundingClientRect().height;
-        c.height = `calc(100vh - ${navHeight}px)`;
-        const cont = document.querySelector('main')?.getBoundingClientRect() as DOMRect;
-        const area = cont.height * cont.width;
-
-        // TODO: can probably optimise by making these non-reactive
-        // Counter-intuitively, font size should grow as total response length increases
-        const totalResponseLength = this.counts.reduce((acc,arg) => acc + arg.response.length, 0)
-        const totalResponseCount = this.counts.length;
-        // const tt_ratio = totalResponseLength / totalResponseCount;
-        // const [minCount,maxCount] = (this.counts.reduce(([accMin,accMax],arg) => [Math.min(accMin,arg.count),Math.max(accMax,arg.count)], [Infinity,1]));
-        // const mm_ratio = maxCount/minCount; // 1 = all equal, > 1 if ranges
-
-        // const fontSize = area / 2000; // good for trl = 10. as trl grows, this must be bigger
-        // const fontSize = (area / 2000) + totalResponseLength / 1.2; // good with varying sizes, if all unique must be bigger
-        // const fontSize = (area / 2500) + totalResponseLength / (0.8 * Math.log(1 + mm_ratio)); // too small when ratio large
-        let fontSize = (area / 2500) + Math.min(1100, totalResponseLength**1.1);
-        if (totalResponseCount <= 2) fontSize *= 0.7;
-        // console.debug(`totalResponseLength ${totalResponseLength}, totalResponseCount ${totalResponseCount}, fontSize ${fontSize}`);
-        c.fontSize = `${fontSize}px`;
-        return c.cssText;
-    },
     refreshKey: 0,
     dummyResponses: [],
     addDummyResponse() {
@@ -457,6 +490,7 @@ socket.on('all responses', (responses: Array<[string, string]>) => {
 window.addEventListener('resize', debounce(() => {
     const rs = Alpine.store('responses') as ResponsesStore;
     rs.refreshKey++;
+    dbResize();
 }, 200));
 
 // Update a single response in existing counts
@@ -666,4 +700,5 @@ document.addEventListener('keydown', event => {
     }
     // if shortcut recognised, don't bubble keypress up
     event.preventDefault();
+    dbResize();
 });

@@ -316,9 +316,9 @@
         <p x-text="`participants: ${$store.responses.total}`" class="mt-1 text-body-tertiary" aria-label="joined participants"></p>
     </div>
     <main
-        class="d-flex flex-wrap align-content-center justify-content-center"
+        class="d-flex flex-wrap align-content-center justify-content-center overflow-hidden"
         :class="$store.controls.mode === 'number' ? 'align-items-end' : 'align-items-center'"
-        :style="$store.responses.containerStyle"
+        style="height: calc(100vh - 50px); font-size: 200px;"
     >
         <template x-for="rc in $store.responses.counts" :key="rc.key">
             <div
