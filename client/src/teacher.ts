@@ -248,13 +248,13 @@ function resizeContainer() {
     const maxRight   = Math.max(...rects.map(r => r.right));
     const contentHeight = maxBottom - minTop;
     const contentWidth  = maxRight - minLeft;
-    console.debug(`content (h,w): ${contentHeight}, ${contentWidth}`);
+    // console.debug(`content (h,w): ${contentHeight}, ${contentWidth}`);
     if (contentHeight == 0 || contentWidth == 0) return;
 
     // flow ratios: underflow < 1.0 < overflow
     const frh = contentHeight / container.clientHeight;
     const frw = contentWidth / container.clientWidth;
-    console.debug(`flow ratio (h,w): ${frh}, ${frw}`);
+    // console.debug(`flow ratio (h,w): ${frh}, ${frw}`);
 
     // check over/underflows and decide adjustment factor for font size
     const oh = frh > 1.0; // overflow height
@@ -274,16 +274,16 @@ function resizeContainer() {
     let newFontSize = currentFontSize * adj;
     if (newFontSize < 8) newFontSize = 8; // absolute minimum font size
     const fontSizeDiff = newFontSize - currentFontSize;
-    console.debug(`font size current, new (diff): ${currentFontSize}, ${newFontSize} (${fontSizeDiff})`);
+    // console.debug(`font size current, new (diff): ${currentFontSize}, ${newFontSize} (${fontSizeDiff})`);
     container.style.fontSize = `${newFontSize}px`;
     resizeHistory.push(fontSizeDiff);
-    console.debug(`font size history: ${resizeHistory}`);
+    // console.debug(`font size history: ${resizeHistory}`);
 
     // check for bouncing and exit if detected
     if (resizeHistory.length > 3) {
         const ms = resizeHistory.slice(-4).map(Math.sign); // signs of last 4 diffs (-1/0/+1)
         if (ms[0] == ms[2] && ms[1] == ms[3] && ms[0] != ms[1]) { // + - + - or - + - +
-            console.debug("BOUNCING DETECTED, stopping");
+            // console.debug("BOUNCING DETECTED, stopping");
             return;
         }
     }
@@ -391,7 +391,7 @@ const _responsesStore: ResponsesStore = {
         }
         addResponse(response, this.counts, cs.mode);
         this.dummyResponses.push(response);
-        console.debug(`added dummy: ${response}`);
+        // console.debug(`added dummy: ${response}`);
     },
     removeDummyResponse() {
         if (!this.dummyResponses.length) return;
@@ -399,7 +399,7 @@ const _responsesStore: ResponsesStore = {
         removeResponse(response, this.counts);
         const ix = this.dummyResponses.indexOf(response);
         this.dummyResponses.splice(ix, 1);
-        console.debug(`removed dummy: ${response}`);
+        // console.debug(`removed dummy: ${response}`);
     },
     copyToClipboard() {
         let responses: string[] = [];
