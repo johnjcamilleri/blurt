@@ -38,3 +38,7 @@
   --bs-alert-bg: var(--chalmers-light-purple-25);
   --bs-alert-border-color: var(--chalmers-light-purple);
 }
+
+main .badge {
+  transition: all 500ms ease;
+}
