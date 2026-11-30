@@ -257,8 +257,8 @@ function resizeContainer() {
     // console.debug(`flow ratio (h,w): ${frh}, ${frw}`);
 
     // check over/underflows and decide adjustment factor for font size
-    const oh = frh > 1.0; // overflow height
-    const ow = frw > 1.0; // overflow width
+    const oh = frh > 1.01; // overflow height
+    const ow = frw > 1.01; // overflow width
     const uh = frh < 0.9; // underflow height
     const uw = frw < 0.9; // underflow width
     let adj = 0; // adjustment factor
