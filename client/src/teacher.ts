@@ -279,11 +279,16 @@ function resizeContainer() {
     resizeHistory.push(fontSizeDiff);
     // console.debug(`font size history: ${resizeHistory}`);
 
+    // check for too-long reszing history
+    if (resizeHistory.length > 10) {
+        // console.debug("resize loop detected");
+        return;
+    }
     // check for bouncing and exit if detected
     if (resizeHistory.length > 3) {
         const ms = resizeHistory.slice(-4).map(Math.sign); // signs of last 4 diffs (-1/0/+1)
         if (ms[0] == ms[2] && ms[1] == ms[3] && ms[0] != ms[1]) { // + - + - or - + - +
-            // console.debug("BOUNCING DETECTED, stopping");
+            // console.debug("bouncing detected");
             return;
         }
     }
