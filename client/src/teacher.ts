@@ -276,13 +276,30 @@ function resizeContainer() {
     const fontSizeDiff = newFontSize - currentFontSize;
     console.debug(`font size current, new (diff): ${currentFontSize}, ${newFontSize} (${fontSizeDiff})`);
     container.style.fontSize = `${newFontSize}px`;
+    resizeHistory.push(fontSizeDiff);
+    console.debug(`font size history: ${resizeHistory}`);
 
+    // check for bouncing and exit if detected
+    if (resizeHistory.length > 3) {
+        const ms = resizeHistory.slice(-4).map(Math.sign); // signs of last 4 diffs (-1/0/+1)
+        if (ms[0] == ms[2] && ms[1] == ms[3] && ms[0] != ms[1]) { // + - + - or - + - +
+            console.debug("BOUNCING DETECTED, stopping");
+            return;
+        }
+    }
+
+    // if diff was non-trivial, run loop again
     if (Math.abs(fontSizeDiff) > 5) {
-        setTimeout(resizeContainer, 300);
+        setTimeout(resizeContainer, 200);
     }
 }
 
-const dbResize = debounce(resizeContainer, 200);
+const resizeHistory: number[] = [];
+
+const dbResize = debounce(() => {
+    resizeHistory.length = 0;
+    resizeContainer();
+}, 200);
 // globalThis.dbr = dbResize;
 
 const _responsesStore: ResponsesStore = {
