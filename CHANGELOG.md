@@ -9,15 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+---
+
+## [1.11.0] - 2026-11-30
+
+### Added
+
 - Add character limit in text mode (32 chars)
 
 ### Changed
 
 - Rewrite resizing algorithm
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
@@ -26,8 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - Update npm package versions
-
----
 
 ## [1.10.4] - 2026-09-06
 
